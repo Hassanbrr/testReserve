@@ -1,0 +1,20 @@
+﻿using System.Diagnostics.Contracts;
+
+namespace test.Models
+{
+    public class User
+    {
+        public int Id { get; set; }
+        public string FullName { get; set; }
+        public string PhoneNumber { get; set; }
+        public string Email { get; set; }
+        public string PasswordHash { get; set; }
+        public string Role { get; set; } = "User";
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+
+        // Navigation
+        public ICollection<Reservation>? Reservations { get; set; }
+        public ICollection<Contract>? Contracts { get; set; }
+    }
+}

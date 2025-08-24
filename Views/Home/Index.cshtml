@@ -1,0 +1,355 @@
+﻿<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>رزرو سالن - نسخه ریسپانسیو</title>
+
+    <!-- Bootstrap RTL -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+
+    <!-- FullCalendar CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+
+    <style>
+     
+    </style>
+</head>
+<body class="dir-rtl">
+
+    <div class="container">
+        <h3 class="mb-3 text-center">سامانه نوبت‌دهی سالن چمن</h3>
+
+        <div class="mb-3 d-flex flex-wrap gap-2 justify-content-center">
+            <button id="btnReserve" class="btn btn-primary">رزرو</button>
+            <select id="selectField" class="form-select w-auto">
+                <option value="1" selected>زمین ۱</option>
+            </select>
+        </div>
+
+        <div class="calendar-card">
+            <div id="calendar"></div>
+        </div>
+    </div>
+
+    <!-- Toasts -->
+    <div class="toast-container position-fixed top-0 start-0 p-3">
+        <div id="mainToast" class="toast align-items-center text-bg-primary border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body" id="toastBody"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال انتخاب نوع رزرو -->
+    <div class="modal fade" id="reserveModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content dir-rtl">
+                <div class="modal-header">
+                    <h5 class="modal-title">نوع رزرو را انتخاب کنید</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="d-grid gap-2">
+                        <button id="btnSingle" class="btn btn-outline-primary">تک‌سانس (یک‌بار)</button>
+                        <button id="btnContract" class="btn btn-outline-success">قراردادی (چند ماهه)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال انتخاب نوع قرارداد -->
+    <div class="modal fade" id="contractTypeModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content dir-rtl">
+                <div class="modal-header">
+                    <h5 class="modal-title">نوع قرارداد را انتخاب کنید</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="d-grid gap-2">
+                        <button id="btnContractOneDay" class="btn btn-outline-primary">یک روز در هفته</button>
+                        <button id="btnContractMultiDay" class="btn btn-outline-primary">چند روز در هفته</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال چند روز در هفته -->
+    <div class="modal fade" id="multiDayModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content dir-rtl">
+                <div class="modal-header">
+                    <h5 class="modal-title">انتخاب روزها و زمان (قراردادی چند روز در هفته)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="multiDayForm">
+	                    <div class="mb-3">
+		                    <label class="form-label">روزهای هفته</label><br />
+		                    <div class="d-flex gap-2 flex-wrap">
+			                    <label class="form-check-label"><input class="form-check-input me-1 day-check" type="checkbox" value="6">شنبه</label>
+			                    <label class="form-check-label"><input class="form-check-input me-1 day-check" type="checkbox" value="0">یکشنبه</label>
+			                    <label class="form-check-label"><input class="form-check-input me-1 day-check" type="checkbox" value="1">دوشنبه</label>
+			                    <label class="form-check-label"><input class="form-check-input me-1 day-check" type="checkbox" value="2">سه‌شنبه</label>
+			                    <label class="form-check-label"><input class="form-check-input me-1 day-check" type="checkbox" value="3">چهارشنبه</label>
+			                    <label class="form-check-label"><input class="form-check-input me-1 day-check" type="checkbox" value="4">پنج‌شنبه</label>
+			                    <label class="form-check-label"><input class="form-check-input me-1 day-check" type="checkbox" value="5">جمعه</label>
+		                    </div>
+	                    </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">ساعت شروع</label>
+                                <input id="multiStart" type="time" class="form-control" value="14:00" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">ساعت پایان</label>
+                                <input id="multiEnd" type="time" class="form-control" value="15:30" required>
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <label class="form-label">مدت قرارداد (ماه)</label>
+                            <input id="multiMonths" type="number" class="form-control" value="3" min="1" max="12">
+                        </div>
+
+                        <div class="mt-3">
+                            <label class="form-label">نام مشتری</label>
+                            <input id="multiName" class="form-control" placeholder="نام و نام خانوادگی">
+                        </div>
+
+                        <div class="mt-3">
+                            <label class="form-label">در صورت تداخل چه کند؟</label>
+                            <select id="conflictMode" class="form-select">
+                                <option value="0" selected>لغو کل عملیات در صورت هر تداخل (پیشنهادی)</option>
+                                <option value="1">نادیده گرفتن تاریخ‌های تداخل‌دار (ثبت بقیه)</option>
+                            </select>
+                            <div class="form-text text-muted">اگر می‌خواهی همهٔ تاریخ‌ها حتما ثبت شوند، حالت اول را انتخاب کن؛ در حالت دوم تاریخ‌های دارای تداخل ثبت نخواهند شد.</div>
+                        </div>
+
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button id="btnMultiSubmit" class="btn btn-success">ثبت قرارداد</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FullCalendar + Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/locales-all.min.js"></script>
+
+    <script>
+        const apiGetEvents = '/api/reservation';
+        const apiBook = '/api/reservation/book';
+
+        const reserveModal = new bootstrap.Modal(document.getElementById('reserveModal'));
+        const contractTypeModal = new bootstrap.Modal(document.getElementById('contractTypeModal'));
+        const multiDayModal = new bootstrap.Modal(document.getElementById('multiDayModal'));
+        const toastEl = document.getElementById('mainToast');
+        const toast = new bootstrap.Toast(toastEl);
+        const toastBody = document.getElementById('toastBody');
+
+        function showToast(msg, isError = false){
+          toastBody.innerText = msg;
+          toastEl.className = isError ? 'toast align-items-center text-bg-danger border-0' : 'toast align-items-center text-bg-primary border-0';
+          toast.show();
+        }
+
+        document.getElementById('btnReserve').addEventListener('click', ()=> reserveModal.show());
+        document.getElementById('btnSingle').addEventListener('click', ()=> { reserveModal.hide(); startSingleFlow(); });
+        document.getElementById('btnContract').addEventListener('click', ()=> { reserveModal.hide(); contractTypeModal.show(); });
+
+        document.getElementById('btnContractOneDay').addEventListener('click', ()=> { contractTypeModal.hide(); startContractOneDayFlow(); });
+        document.getElementById('btnContractMultiDay').addEventListener('click', ()=> { contractTypeModal.hide(); multiDayModal.show(); });
+
+        let calendar;
+             document.addEventListener('DOMContentLoaded', function() {
+          const calendarEl = document.getElementById('calendar');
+          calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: window.innerWidth < 768 ? 'timeGridDay' : 'timeGridWeek',
+            slotDuration: '01:30:00',
+            slotMinTime: "08:00:00",
+            slotMaxTime: "23:00:00",
+            nowIndicator: true,
+            selectable: false,
+            allDaySlot: false,
+            locale: 'fa',
+            direction: 'rtl',
+            height: 'auto',
+            headerToolbar: {
+              left: 'prev,next today',
+              center: 'title',
+              right: window.innerWidth < 768 ? 'timeGridDay,listWeek' : 'dayGridMonth,timeGridWeek,timeGridDay'
+            },
+            events: function(fetchInfo, successCallback, failureCallback) {
+              const params = new URLSearchParams({
+                start: fetchInfo.startStr,
+                end: fetchInfo.endStr,
+              });
+
+              fetch(apiGetEvents + '?' + params.toString())
+                .then(r => r.json())
+                .then(data => {
+                  let events = data;
+
+                  // اضافه کردن بک‌گراند سبز برای کل تایم کاری
+                  events.push({
+                    start: fetchInfo.startStr,
+                    end: fetchInfo.endStr,
+                    display: 'background',
+                  });
+
+                  successCallback(events);
+                })
+                .catch(err => failureCallback(err));
+            },
+            eventClick: function(info) {
+              showToast('این بازه رزرو شده است: ' + (info.event.extendedProps.customerName || ''), true);
+            },
+          });
+          calendar.render();
+        });
+
+
+        // flows
+        let currentFlow = null;
+        function startSingleFlow(){
+          currentFlow = 'single';
+          showToast('برای رزرو، یک بازه را در تقویم انتخاب کنید (درگ یا کلیک).');
+          calendar.setOption('selectable', true);
+          calendar.on('select', onCalendarSelect);
+        }
+
+        function startContractOneDayFlow(){
+          currentFlow = 'contractOneDay';
+          showToast('یک روز و ساعت را در تقویم انتخاب کنید. سپس مدت قرارداد سوال می‌شود.');
+          calendar.setOption('selectable', true);
+          calendar.on('select', onCalendarSelect);
+        }
+
+        function onCalendarSelect(info){
+          calendar.off('select', onCalendarSelect);
+          calendar.unselect();
+          calendar.setOption('selectable', false);
+
+          const fieldId = parseInt(document.getElementById('selectField').value);
+          const name = prompt('نام و نام خانوادگی برای رزرو را وارد کنید:');
+          if (!name)
+          {
+              showToast('رزرو لغو شد.', true); currentFlow = null;
+              return;
+          }
+
+          if (currentFlow === 'single') {
+            const payload = {
+              userId: null,
+              fieldId: null,
+              startTime: info.startStr,
+              endTime: info.endStr,
+              customerName: name,
+              isContract: false,
+              repeatDays: [],
+              contractMonths: 0,
+              pricePerSlot: 0,
+              conflictMode: 0
+            };
+            book(payload);
+          }
+          else if (currentFlow === 'contractOneDay') {
+            const months = parseInt(prompt('چند ماه قرارداد میخوای؟ (مثلاً 3)', '3')) || 3;
+            const start = new Date(info.startStr);
+            const dow = start.getDay();
+            const payload = {
+              userId: null,
+              fieldId: null,
+              startTime: info.startStr,
+              endTime: info.endStr,
+              customerName: name,
+              isContract: true,
+              repeatDays: [dow],
+              contractMonths: months,
+              pricePerSlot: 0,
+              conflictMode: 0
+            };
+            book(payload);
+          }
+
+          currentFlow = null;
+        }
+
+        document.getElementById('btnMultiSubmit').addEventListener('click', ()=>{
+          const checked = Array.from(document.querySelectorAll('.day-check:checked')).map(i => parseInt(i.value));
+          if (!checked.length) { showToast('حداقل یک روز انتخاب کنید.', true); return; }
+
+          const startTime = document.getElementById('multiStart').value;
+          const endTime = document.getElementById('multiEnd').value;
+          if (!startTime || !endTime) { showToast('ساعت شروع و پایان را وارد کنید.', true); return; }
+          const months = parseInt(document.getElementById('multiMonths').value) || 3;
+          const name = document.getElementById('multiName').value || prompt('نام خود را وارد کنید:') || '';
+          const conflictMode = parseInt(document.getElementById('conflictMode').value);
+
+          const today = new Date();
+          let candidate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+          let found=false;
+          for (let i=0;i<14;i++){
+            if (checked.includes(candidate.getDay())) { found=true; break; }
+            candidate.setDate(candidate.getDate()+1);
+          }
+          if (!found) { showToast('خطا در تعیین تاریخ اولیه', true); return; }
+
+          const [sh, sm] = startTime.split(':').map(Number);
+          const [eh, em] = endTime.split(':').map(Number);
+          const startDate = new Date(candidate.getFullYear(), candidate.getMonth(), candidate.getDate(), sh, sm);
+          const endDate = new Date(candidate.getFullYear(), candidate.getMonth(), candidate.getDate(), eh, em);
+
+          const payload = {
+            userId: null,
+            fieldId:null,
+            startTime: startDate.toISOString(),
+            endTime: endDate.toISOString(),
+            customerName: name,
+            isContract: true,
+            repeatDays: checked,
+            contractMonths: months,
+            pricePerSlot: 0,
+            conflictMode: conflictMode
+          };
+
+          book(payload);
+          multiDayModal.hide();
+        });
+
+        function book(payload){
+          fetch(apiBook, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          })
+          .then(async r => {
+            const txt = await r.text();
+            try { return { ok: r.ok, json: JSON.parse(txt) }; } catch { return { ok: r.ok, json: { message: txt } }; }
+          })
+          .then(res => {
+            if (!res.ok) {
+              showToast(res.json.message || 'خطا در ثبت رزرو', true);
+            } else {
+              showToast(res.json.message || 'ثبت با موفقیت انجام شد.');
+              calendar.refetchEvents();
+            }
+          })
+          .catch(err => {
+            showToast('خطا: ' + err.message, true);
+            console.error(err);
+          });
+        }
+    </script>
+</body>
+</html>
